@@ -1,0 +1,295 @@
+<div class="p-4 sm:p-6 lg:p-8">
+  <!-- (1) العنوان الرئيسي -->
+  <div class="flex flex-col sm:flex-row justify-between items-center mb-6">
+    <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-4 sm:mb-0">
+      {{ pageTitle() | translate }}
+    </h1>
+    <button (click)="goBack()" class="btn-secondary-icon">
+      <!-- (مهم) اتأكد إنك ضفت أيقونة "arrow-left" في app.component.ts -->
+      <lucide-icon name="arrow-left" class="w-5 h-5"></lucide-icon>
+      <span>{{ 'PATIENTS.BACK' | translate }}</span>
+    </button>
+  </div>
+
+  <!-- (2) الفورم والتابات -->
+  <form [formGroup]="patientForm" (ngSubmit)="onSubmit()" class="backdrop-blur-lg bg-white/70 dark:bg-gray-800/70 shadow-2xl rounded-3xl p-6 sm:p-8">
+    
+    <!-- (مؤشر التحميل) -->
+    <div *ngIf="isLoading()" class="flex justify-center items-center h-96">
+      <svg class="animate-spin h-8 w-8 text-primary-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+    </div>
+
+    <!-- (محتوى الفورم - هيختفي وهو بيحمل) -->
+    <div [class.hidden]="isLoading()">
+      <!-- Progress Bar (مضاف الآن لصفحة add، مع تعديل للـ RTL) -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-2 rtl:flex-row-reverse">
+          <span class="text-xs font-semibold text-gray-500">{{ 'COMMON.PROGRESS' | translate }}</span>
+          <span class="text-xs font-semibold text-primary-600">{{ progressPercent }}%</span>
+        </div>
+        <div class="bg-gray-100 dark:bg-gray-700 rounded-full h-2.5">
+          <div class="bg-primary-600 h-2.5 rounded-full transition-all duration-300" [style.width.%]="progressPercent" [attr.aria-valuenow]="progressPercent"></div>
+        </div>
+      </div>
+
+      <!-- (3) أزرار التابات -->
+      <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
+        <nav class="-mb-px flex space-x-6 rtl:space-x-reverse" aria-label="Tabs">
+          <button type="button" (click)="setActiveTab('personal')" [class.tab-active]="activeTab() === 'personal'" [class.tab-inactive]="activeTab() !== 'personal'">
+            {{ 'PATIENTS.TABS.PERSONAL' | translate }}
+          </button>
+          <button type="button" (click)="setActiveTab('medical')" [class.tab-active]="activeTab() === 'medical'" [class.tab-inactive]="activeTab() !== 'medical'">
+            {{ 'PATIENTS.TABS.MEDICAL' | translate }}
+          </button>
+          <button type="button" (click)="setActiveTab('insurance')" [class.tab-active]="activeTab() === 'insurance'" [class.tab-inactive]="activeTab() !== 'insurance'">
+            {{ 'PATIENTS.TABS.INSURANCE' | translate }}
+          </button>
+          <button type="button" (click)="setActiveTab('other')" [class.tab-active]="activeTab() === 'other'" [class.tab-inactive]="activeTab() !== 'other'">
+            {{ 'PATIENTS.TABS.OTHER' | translate }}
+          </button>
+        </nav>
+      </div>
+
+      <!-- (4) محتوى التابات -->
+      <div>
+        <!-- ====================== -->
+        <!-- تاب: المعلومات الشخصية -->
+        <!-- ====================== -->
+        <div [class.hidden]="activeTab() !== 'personal'" class="space-y-6">
+          <h3 class="form-section-title">{{ 'PATIENTS.TABS.PERSONAL' | translate }}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- (الاسم الكامل - مطلوب) -->
+            <div>
+              <label for="fullName" class="form-label required">{{ 'PATIENTS.FORM.FULL_NAME' | translate }}</label>
+              <input type="text" id="fullName" formControlName="fullName" class="form-input-text">
+              <div *ngIf="patientForm.get('fullName')?.invalid && patientForm.get('fullName')?.touched" class="form-error">
+                {{ 'PATIENTS.ERROR_NAME_REQUIRED' | translate }}
+              </div>
+            </div>
+            <!-- (رقم الهاتف - مطلوب) -->
+            <div>
+              <label for="phoneNumber" class="form-label required">{{ 'PATIENTS.FORM.PHONE' | translate }}</label>
+              <input type="tel" id="phoneNumber" formControlName="phoneNumber" class="form-input-text">
+              <div *ngIf="patientForm.get('phoneNumber')?.invalid && patientForm.get('phoneNumber')?.touched" class="form-error">
+                {{ 'PATIENTS.ERROR_PHONE_REQUIRED' | translate }}
+              </div>
+            </div>
+            <!-- (الإيميل) -->
+            <div>
+              <label for="email" class="form-label">{{ 'PATIENTS.FORM.EMAIL' | translate }}</label>
+              <input type="email" id="email" formControlName="email" class="form-input-text">
+            </div>
+            <!-- (النوع - مطلوب) -->
+            <div>
+              <label for="gender" class="form-label required">{{ 'PATIENTS.FORM.GENDER' | translate }}</label>
+              <select id="gender" formControlName="gender" class="form-input-text">
+                <option *ngFor="let g of genderOptions" [value]="g.value">{{ g.label | translate }}</option>
+              </select>
+            </div>
+            <!-- (تاريخ الميلاد) -->
+            <div>
+              <label for="dateOfBirth" class="form-label">{{ 'PATIENTS.FORM.DOB' | translate }}</label>
+              <input type="date" id="dateOfBirth" formControlName="dateOfBirth" class="form-input-text">
+            </div>
+            <!-- (العنوان) -->
+            <div class="md:col-span-3">
+              <label for="address" class="form-label">{{ 'PATIENTS.FORM.ADDRESS' | translate }}</label>
+              <input type="text" id="address" formControlName="address" class="form-input-text">
+            </div>
+          </div>
+          <hr class="form-hr">
+          <h3 class="form-section-title">{{ 'PATIENTS.FORM.SECONDARY_INFO' | translate }}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label for="nationalId" class="form-label">{{ 'PATIENTS.FORM.NATIONAL_ID' | translate }}</label>
+              <input type="text" id="nationalId" formControlName="nationalId" class="form-input-text">
+            </div>
+            <div>
+              <label for="occupation" class="form-label">{{ 'PATIENTS.FORM.OCCUPATION' | translate }}</label>
+              <input type="text" id="occupation" formControlName="occupation" class="form-input-text">
+            </div>
+             <div>
+              <label for="maritalStatus" class="form-label">{{ 'PATIENTS.FORM.MARITAL_STATUS' | translate }}</label>
+              <input type="text" id="maritalStatus" formControlName="maritalStatus" class="form-input-text">
+            </div>
+          </div>
+          <hr class="form-hr">
+          <h3 class="form-section-title">{{ 'PATIENTS.FORM.EMERGENCY_CONTACT' | translate }}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="emergencyContactName" class="form-label">{{ 'PATIENTS.FORM.EMERGENCY_NAME' | translate }}</label>
+              <input type="text" id="emergencyContactName" formControlName="emergencyContactName" class="form-input-text">
+            </div>
+            <div>
+              <label for="emergencyContactPhone" class="form-label">{{ 'PATIENTS.FORM.EMERGENCY_PHONE' | translate }}</label>
+              <input type="tel" id="emergencyContactPhone" formControlName="emergencyContactPhone" class="form-input-text">
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================== -->
+        <!-- تاب: التاريخ الطبي -->
+        <!-- ====================== -->
+        <div [class.hidden]="activeTab() !== 'medical'" class="space-y-6">
+          <h3 class="form-section-title">{{ 'PATIENTS.TABS.MEDICAL' | translate }}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="medicalHistory" class="form-label">{{ 'PATIENTS.FORM.MEDICAL_HISTORY' | translate }}</label>
+              <textarea id="medicalHistory" formControlName="medicalHistory" rows="4" class="form-input-text"></textarea>
+            </div>
+            <div>
+              <label for="chronicDiseases" class="form-label">{{ 'PATIENTS.FORM.CHRONIC_DISEASES' | translate }}</label>
+              <textarea id="chronicDiseases" formControlName="chronicDiseases" rows="4" class="form-input-text"></textarea>
+            </div>
+            <div>
+              <label for="currentMedications" class="form-label">{{ 'PATIENTS.FORM.CURRENT_MEDICATIONS' | translate }}</label>
+              <textarea id="currentMedications" formControlName="currentMedications" rows="4" class="form-input-text"></textarea>
+            </div>
+            <div>
+              <label for="allergies" class="form-label">{{ 'PATIENTS.FORM.ALLERGIES' | translate }}</label>
+              <textarea id="allergies" formControlName="allergies" rows="4" class="form-input-text"></textarea>
+            </div>
+            <div>
+              <label for="bloodType" class="form-label">{{ 'PATIENTS.FORM.BLOOD_TYPE' | translate }}</label>
+              <select id="bloodType" formControlName="bloodType" class="form-input-text">
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+            <div>
+              <label for="bloodPressure" class="form-label">{{ 'PATIENTS.FORM.BLOOD_PRESSURE' | translate }}</label>
+              <input type="text" id="bloodPressure" formControlName="bloodPressure" class="form-input-text">
+            </div>
+            <div>
+              <label for="bloodSugar" class="form-label">{{ 'PATIENTS.FORM.BLOOD_SUGAR' | translate }}</label>
+              <input type="number" id="bloodSugar" formControlName="bloodSugar" class="form-input-text">
+            </div>
+          </div>
+          <div class="flex space-x-6 rtl:space-x-reverse pt-4">
+            <div class="flex items-center">
+              <input id="isSmoker" formControlName="isSmoker" type="checkbox" class="form-checkbox">
+              <label for="isSmoker" class="ml-2 rtl:ml-0 rtl:mr-2 form-label mb-0">{{ 'PATIENTS.FORM.IS_SMOKER' | translate }}</label>
+            </div>
+            <div class="flex items-center">
+              <input id="hasBraces" formControlName="hasBraces" type="checkbox" class="form-checkbox">
+              <label for="hasBraces" class="ml-2 rtl:ml-0 rtl:mr-2 form-label mb-0">{{ 'PATIENTS.FORM.HAS_BRACES' | translate }}</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================== -->
+        <!-- تاب: التأمين والدفع -->
+        <!-- ====================== -->
+        <div [class.hidden]="activeTab() !== 'insurance'" class="space-y-6">
+          <h3 class="form-section-title">{{ 'PATIENTS.TABS.DENTAL_HISTORY' | translate }}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="dentalHistory" class="form-label">{{ 'PATIENTS.FORM.DENTAL_HISTORY' | translate }}</label>
+              <textarea id="dentalHistory" formControlName="dentalHistory" rows="4" class="form-input-text"></textarea>
+            </div>
+            <div>
+              <label for="oralCareRoutine" class="form-label">{{ 'PATIENTS.FORM.ORAL_CARE_ROUTINE' | translate }}</label>
+              <textarea id="oralCareRoutine" formControlName="oralCareRoutine" rows="4" class="form-input-text"></textarea>
+            </div>
+            <div>
+              <label for="lastVisitDate" class="form-label">{{ 'PATIENTS.FORM.LAST_VISIT_DATE' | translate }}</label>
+              <input type="date" id="lastVisitDate" formControlName="lastVisitDate" class="form-input-text">
+            </div>
+            <div>
+              <label for="lastVisitReason" class="form-label">{{ 'PATIENTS.FORM.LAST_VISIT_REASON' | translate }}</label>
+              <input type="text" id="lastVisitReason" formControlName="lastVisitReason" class="form-input-text">
+            </div>
+            <div>
+              <label for="lastXRayDate" class="form-label">{{ 'PATIENTS.FORM.LAST_XRAY_DATE' | translate }}</label>
+              <input type="date" id="lastXRayDate" formControlName="lastXRayDate" class="form-input-text">
+            </div>
+            <div>
+              <label for="preferredDoctor" class="form-label">{{ 'PATIENTS.FORM.PREFERRED_DOCTOR' | translate }}</label>
+              <input type="text" id="preferredDoctor" formControlName="preferredDoctor" class="form-input-text">
+            </div>
+            <div class="md:col-span-2">
+              <label for="treatmentPlan" class="form-label">{{ 'PATIENTS.FORM.TREATMENT_PLAN' | translate }}</label>
+              <textarea id="treatmentPlan" formControlName="treatmentPlan" rows="4" class="form-input-text"></textarea>
+            </div>
+          </div>
+          <hr class="form-hr">
+          <h3 class="form-section-title">{{ 'PATIENTS.TABS.INSURANCE' | translate }}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label for="insuranceProvider" class="form-label">{{ 'PATIENTS.FORM.INSURANCE_PROVIDER' | translate }}</label>
+              <input type="text" id="insuranceProvider" formControlName="insuranceProvider" class="form-input-text">
+            </div>
+            <div>
+              <label for="insuranceNumber" class="form-label">{{ 'PATIENTS.FORM.INSURANCE_NUMBER' | translate }}</label>
+              <input type="text" id="insuranceNumber" formControlName="insuranceNumber" class="form-input-text">
+            </div>
+            <div>
+              <label for="insuranceExpiryDate" class="form-label">{{ 'PATIENTS.FORM.INSURANCE_EXPIRY' | translate }}</label>
+              <input type="date" id="insuranceExpiryDate" formControlName="insuranceExpiryDate" class="form-input-text">
+            </div>
+            <div>
+              <label for="paymentType" class="form-label">{{ 'PATIENTS.FORM.PAYMENT_TYPE' | translate }}</label>
+              <input type="text" id="paymentType" formControlName="paymentType" class="form-input-text">
+            </div>
+            <div>
+              <label for="membershipStatus" class="form-label">{{ 'PATIENTS.FORM.MEMBERSHIP_STATUS' | translate }}</label>
+              <input type="text" id="membershipStatus" formControlName="membershipStatus" class="form-input-text">
+            </div>
+          </div>
+        </div>
+        
+        <!-- ====================== -->
+        <!-- تاب: ملاحظات أخرى -->
+        <!-- ====================== -->
+        <div [class.hidden]="activeTab() !== 'other'" class="space-y-6">
+          <h3 class="form-section-title">{{ 'PATIENTS.TABS.OTHER' | translate }}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="dentistNotes" class="form-label">{{ 'PATIENTS.FORM.DENTIST_NOTES' | translate }}</label>
+              <textarea id="dentistNotes" formControlName="dentistNotes" rows="4" class="form-input-text"></textarea>
+            </div>
+            <div>
+              <label for="notesFromDoctor" class="form-label">{{ 'PATIENTS.FORM.NOTES_FROM_DOCTOR' | translate }}</label>
+              <textarea id="notesFromDoctor" formControlName="notesFromDoctor" rows="4" class="form-input-text"></textarea>
+            </div>
+            <div class="md:col-span-2">
+              <label for="patientFeedback" class="form-label">{{ 'PATIENTS.FORM.PATIENT_FEEDBACK' | translate }}</label>
+              <textarea id="patientFeedback" formControlName="patientFeedback" rows="4" class="form-input-text"></textarea>
+            </div>
+             <div>
+              <label for="referralSource" class="form-label">{{ 'PATIENTS.FORM.REFERRAL_SOURCE' | translate }}</label>
+              <input type="text" id="referralSource" formControlName="referralSource" class="form-input-text">
+            </div>
+             <div class="flex items-center pt-8">
+              <input id="isReferredByFriend" formControlName="isReferredByFriend" type="checkbox" class="form-checkbox">
+              <label for="isReferredByFriend" class="ml-2 rtl:ml-0 rtl:mr-2 form-label mb-0">{{ 'PATIENTS.FORM.IS_REFERRED' | translate }}</label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    
+      <!-- (5) أزرار الحفظ -->
+      <div class="mt-10 flex justify-end space-x-4 rtl:space-x-reverse">
+        <button type="button" (click)="goBack()" class="btn-secondary">
+          {{ 'PATIENTS.FORM.CANCEL' | translate }}
+        </button>
+        <button 
+          type="submit" 
+          [disabled]="isLoading()" 
+          class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg *ngIf="isLoading()" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          {{ (isEditMode ? 'PATIENTS.FORM.SAVE_CHANGES' : 'PATIENTS.FORM.SAVE') | translate }}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

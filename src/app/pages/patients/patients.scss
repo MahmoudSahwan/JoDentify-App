@@ -1,0 +1,65 @@
+/* Modern patient list with responsive grid and enhanced visuals */
+.patients-container {
+  background-color: rgba(249, 250, 251, 0.5);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.patients-header {
+  margin-bottom: 1.5rem;
+
+  .btn-add { 
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+    transition: box-shadow 0.2s;
+    
+    &:hover {
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.2);
+    }
+  }
+}
+
+.patients-row {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  border-radius: 0.75rem;
+  transition: all 0.2s;
+  grid-template-columns: auto 1fr 1fr 1.5fr 1.5fr 1fr auto;
+  
+  &:hover:not(.patients-row--head) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.patients-row--head {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #6b7280;
+  padding: 1rem;
+
+/* responsive: smaller screens collapse some columns */
+@media (max-width: 767px) {
+	.patients-row { grid-template-columns: 1fr 0.6fr 0.6fr; }
+	.patients-row .gender, .patients-row .dob, .patients-row .address, .patients-row .joined { display: none; }
+}
+
+.patients-row.bg-white { background: white; }
+.patients-row img { border-radius: 9999px; }
+
+.badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+.badge--green { background: #e6fffa; color: #059669; }
+.badge--red { background: #ffe6e6; color: #dc2626; }
+.badge--blue { background: #e6f0ff; color: #2563eb; }
+.badge--orange { background: #fff7ed; color: #f97316; }
+.badge--muted { background: #f3f4f6; color: #6b7280; }
+
+.patients-table .patients-row { border: 1px solid rgba(15,23,42,0.04); }
+.patients-table .patients-row:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(12,14,23,0.06); }
+
+.btn-filter, .view-toggle { background: white; }
+
+/* small utilities */
+.text-right { text-align: right; }
+
+}

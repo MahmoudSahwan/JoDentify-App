@@ -1,0 +1,193 @@
+<div class="p-4 sm:p-6 lg:p-8">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">
+      {{ pageTitle | translate }}
+    </h1>
+    <button (click)="goBack()" class="flex items-center space-x-2 text-sm font-medium text-primary-600 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-200 transition duration-300">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+      <span>{{ 'PATIENTS.BACK' | translate }}</span>
+    </button>
+  </div>
+
+  <!-- مؤشر التحميل -->
+  <div *ngIf="isLoadingData" class="flex justify-center items-center h-64">
+    <svg class="animate-spin h-8 w-8 text-primary-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+  </div>
+
+  <!-- Form Card -->
+  <div *ngIf="!isLoadingData" class="backdrop-blur-lg bg-white/70 dark:bg-gray-800/70 shadow-2xl rounded-3xl p-6 sm:p-8">
+    <form [formGroup]="invoiceForm" (ngSubmit)="onSubmit()">
+
+      <!-- تقسيمة منظمة للبيانات الأساسية -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Patient -->
+        <div>
+          <label for="patientId" class="form-label">{{ 'BILLING.FORM.PATIENT' | translate }}</label>
+          <select id="patientId" formControlName="patientId" class="form-input-text">
+            <option value="" disabled>{{ 'BILLING.FORM.PLACEHOLDERS.SELECT_PATIENT' | translate }}</option>
+            <option *ngFor="let patient of patients" [value]="patient.id">{{ patient.fullName }}</option>
+          </select>
+          <div *ngIf="invoiceForm.get('patientId')?.invalid && invoiceForm.get('patientId')?.touched" class="form-error">
+            {{ 'BILLING.FORM.ERROR_PATIENT_REQUIRED' | translate }}
+          </div>
+        </div>
+
+        <!-- Issue Date -->
+        <div>
+          <label for="issueDate" class="form-label">{{ 'BILLING.FORM.ISSUE_DATE' | translate }}</label>
+          <input type="date" id="issueDate" formControlName="issueDate" class="form-input-text">
+          <div *ngIf="invoiceForm.get('issueDate')?.invalid && invoiceForm.get('issueDate')?.touched" class="form-error">
+            مطلوب
+          </div>
+        </div>
+
+        <!-- Due Date -->
+        <div>
+          <label for="dueDate" class="form-label">{{ 'BILLING.FORM.DUE_DATE' | translate }}</label>
+          <input type="date" id="dueDate" formControlName="dueDate" class="form-input-text">
+           <div *ngIf="invoiceForm.get('dueDate')?.invalid && invoiceForm.get('dueDate')?.touched" class="form-error">
+            مطلوب
+          </div>
+        </div>
+      </div>
+
+      <!-- Items Section -->
+      <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">{{ 'BILLING.FORM.ITEMS' | translate }}</h3>
+      
+      <!-- (تصحيح) جدول الخدمات (ده بيستخدم قائمة منسدلة) -->
+      <div class="overflow-x-auto rounded-xl border border-gray-200/50 dark:border-gray-700/50 mb-6">
+        <table class="w-full text-sm">
+          <thead class="text-xs text-gray-700 uppercase bg-primary-100/80 dark:bg-gray-700/80 dark:text-gray-200">
+            <tr>
+              <th scope="col" class="py-3 px-6 text-start">{{ 'BILLING.FORM.ITEM.DESC' | translate }}</th>
+              <th scope="col" class="py-3 px-6 w-28">{{ 'BILLING.FORM.ITEM.QTY' | translate }}</th>
+              <th scope="col" class="py-3 px-6 w-40">{{ 'BILLING.FORM.ITEM.PRICE' | translate }}</th>
+              <th scope="col" class="py-3 px-6 w-40">{{ 'BILLING.FORM.ITEM.TOTAL' | translate }}</th>
+              <th scope="col" class="py-3 px-6 w-20"></th>
+            </tr>
+          </thead>
+          <tbody formArrayName="items" class="text-gray-700 dark:text-gray-300">
+            <tr *ngFor="let item of items.controls; let i = index" [formGroupName]="i" class="border-b border-gray-200/50 dark:border-gray-700/50 hover:bg-primary-50/50 dark:hover:bg-gray-700/50">
+              
+              <!-- (هنا الكود الصح) خانة الخدمة <select> -->
+              <td class="px-6 py-3">
+                <select 
+                  formControlName="serviceId" 
+                  class="form-input-table" 
+                  (change)="onServiceSelected($event, i)"
+                >
+                  <option value="" disabled>{{ 'BILLING.FORM.PLACEHOLDERS.SELECT_SERVICE' | translate }}</option>
+                  <option *ngFor="let service of clinicServices" [value]="service.id">{{ service.name }}</option>
+                </select>
+              </td>
+              
+              <!-- الكمية -->
+              <td class="px-6 py-3">
+                <input type="number" formControlName="quantity" class="form-input-table w-24" min="1">
+              </td>
+              
+              <!-- السعر (مقفول) -->
+              <td class="px-6 py-3">
+                <input type="number" formControlName="unitPrice" class="form-input-table w-36" [placeholder]="'0.00'">
+              </td>
+
+              <!-- الإجمالي -->
+              <td class="px-6 py-3 font-medium text-gray-900 dark:text-white">
+                {{ calculateItemTotal(item) | currency:'EGP' }}
+              </td>
+
+              <!-- حذف -->
+              <td class="px-6 py-3 text-center">
+                <button type="button" (click)="removeItem(i)" class="text-red-500 hover:text-red-700 dark:hover:text-red-400 transition" [title]="'BILLING.FORM.DELETE_ITEM' | translate">
+                  <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- زر إضافة خدمة -->
+      <div class="flex justify-start mb-6">
+        <button type="button" (click)="addItem()" class="flex items-center space-x-2 bg-primary-100 text-primary-700 font-semibold py-2 px-4 rounded-xl hover:bg-primary-200 transition duration-300 transform hover:scale-[1.02]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          <span>{{ 'BILLING.FORM.ADD_ITEM' | translate }}</span>
+        </button>
+      </div>
+      <!-- رسالة الخطأ لو مفيش خدمات -->
+      <div *ngIf="items.invalid && (items.dirty || items.touched)" class="form-error">
+        {{ 'BILLING.FORM.ERROR_ITEMS_REQUIRED' | translate }}
+      </div>
+
+      <!-- تقسيمة منظمة للملخص والملاحظات -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- الملاحظات والحالة -->
+        <div class="md:col-span-2 space-y-6">
+          
+          <!-- خانة الحالة -->
+          <div>
+            <label for="status" class="form-label">{{ 'BILLING.FORM.STATUS' | translate }}</label>
+            <select id="status" formControlName="status" class="form-input-text">
+              <option *ngFor="let status of statuses" [value]="status.value">
+                {{ 'BILLING.STATUS.' + status.key | translate }}
+              </option>
+            </select>
+          </div>
+
+          <!-- الملاحظات -->
+          <div>
+            <label for="notes" class="form-label">{{ 'BILLING.FORM.NOTES' | translate }}</label>
+            <textarea id="notes" formControlName="notes" class="form-input-text min-h-[100px]" [placeholder]="'BILLING.FORM.PLACEHOLDERS.NOTES' | translate"></textarea>
+          </div>
+        </div>
+
+        <!-- الملخص المالي -->
+        <div class="md:col-span-1">
+          <div class="backdrop-blur-sm bg-white/50 dark:bg-gray-700/50 rounded-2xl p-6 space-y-4 shadow-inner">
+            <!-- الإجمالي -->
+            <div class="flex justify-between items-center text-lg">
+              <span class="font-medium text-gray-600 dark:text-gray-300">{{ 'BILLING.FORM.SUBTOTAL' | translate }}:</span>
+              <span class="font-bold text-gray-900 dark:text-white">{{ grandTotal | currency:'EGP' }}</span>
+            </div>
+            
+            <!-- المدفوع -->
+            <div class="flex justify-between items-center">
+              <label for="amountPaid" class="form-label mb-0">{{ 'BILLING.FORM.AMOUNT_PAID' | translate }}:</label>
+              <input type="number" id="amountPaid" formControlName="amountPaid" class="form-input-text w-32 text-left" min="0">
+            </div>
+            <!-- (جديد) رسالة الخطأ بتاعة المبلغ المدفوع -->
+            <div *ngIf="invoiceForm.hasError('paymentExceedsTotal') && invoiceForm.get('amountPaid')?.touched" class="form-error">
+              {{ 'BILLING.FORM.ERROR_PAYMENT_EXCEEDS' | translate }}
+            </div>
+
+            <!-- الخط الفاصل -->
+            <hr class="border-gray-300/70 dark:border-gray-600/70">
+
+            <!-- المتبقي -->
+            <div class="flex justify-between items-center text-2xl">
+              <span class="font-bold text-red-600 dark:text-red-500">{{ 'BILLING.FORM.DUE' | translate }}:</span>
+              <span class="font-extrabold text-red-600 dark:text-red-500">{{ amountDue | currency:'EGP' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- أزرار الحفظ والإلغاء -->
+      <div class="mt-10 flex justify-end space-x-4">
+        <button type="button" (click)="goBack()" class="btn-secondary">
+          {{ 'PATIENTS.FORM.CANCEL' | translate }}
+        </button>
+        <button 
+          type="submit" 
+          [disabled]="isSaving || invoiceForm.invalid" 
+          class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg *ngIf="isSaving" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          {{ (isEditMode ? 'PATIENTS.FORM.SAVE_CHANGES' : 'PATIENTS.FORM.SAVE') | translate }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

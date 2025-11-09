@@ -1,0 +1,75 @@
+<div class="p-4 sm:p-6 lg:p-8">
+  <div class="flex flex-col sm:flex-row justify-between items-center mb-8">
+    <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-4 sm:mb-0">
+      {{ 'NAV.BILLING' | translate }}
+    </h1>
+    
+    <button 
+      (click)="goToCreateInvoice()"
+      class="flex items-center space-x-2 bg-primary-600 text-white font-semibold py-2 px-4 rounded-xl shadow-lg hover:bg-primary-700 transition duration-300 transform hover:scale-[1.02]"
+    >
+      <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+      <span>{{ 'BILLING.ADD_NEW' | translate }}</span>
+    </button>
+  </div>
+
+  <div class="overflow-x-auto relative shadow-2xl rounded-3xl backdrop-blur-lg bg-white/70 dark:bg-gray-800/70">
+    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+      <thead class="text-xs text-gray-700 uppercase bg-primary-100/80 dark:bg-gray-700/80 dark:text-gray-200 border-b border-gray-300/50 dark:border-gray-700/50">
+        <tr>
+          <th scope="col" class="py-3 px-6">{{ 'BILLING.TABLE.PATIENT' | translate }}</th>
+          <th scope="col" class="py-3 px-6">{{ 'BILLING.TABLE.DATE' | translate }}</th>
+          <th scope="col" class="py-3 px-6">{{ 'BILLING.TABLE.TOTAL' | translate }}</th>
+          <th scope="col" class="py-3 px-6">{{ 'BILLING.TABLE.PAID' | translate }}</th>
+          <th scope="col" class="py-3 px-6">{{ 'BILLING.TABLE.DUE' | translate }}</th>
+          <th scope="col" class="py-3 px-6">{{ 'BILLING.TABLE.STATUS' | translate }}</th>
+          <th scope="col" class="py-3 px-6">{{ 'PATIENTS.TABLE.ACTIONS' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="invoices$ | async as invoices">
+          
+          <tr 
+            *ngFor="let invoice of invoices; let i = index" 
+            class="transition-all duration-300 border-b border-gray-200/50 dark:border-gray-700/50 hover:bg-primary-50/70 dark:hover:bg-gray-700/50 even:bg-white/50 dark:even:bg-gray-800/50"
+          >
+            <td class="py-4 px-6 font-medium text-gray-900 whitespace-nowrap dark:text-white">{{ invoice.patientName }}</td>
+            <td class="py-4 px-6">{{ invoice.issueDate | date: 'dd/MM/yyyy' }}</td>
+            <td class="py-4 px-6 font-medium">{{ invoice.totalAmount | currency:'EGP' }}</td>
+            <td class="py-4 px-6 text-green-600">{{ invoice.amountPaid | currency:'EGP' }}</td>
+            <td class="py-4 px-6 text-red-600 font-bold">{{ (invoice.totalAmount - invoice.amountPaid) | currency:'EGP' }}</td>
+            <td class="py-4 px-6">
+              <span 
+                class="px-2 py-1 rounded-full text-xs font-semibold"
+                [class.bg-green-100]="invoice.status === 'Paid'" [class.text-green-800]="invoice.status === 'Paid'"
+                [class.bg-yellow-100]="invoice.status === 'Pending'" [class.text-yellow-800]="invoice.status === 'Pending'"
+                [class.bg-blue-100]="invoice.status === 'PartiallyPaid'" [class.text-blue-800]="invoice.status === 'PartiallyPaid'"
+                [class.bg-gray-100]="invoice.status === 'Draft'" [class.text-gray-800]="invoice.status === 'Draft'"
+                [class.bg-red-100]="invoice.status === 'Canceled'" [class.text-red-800]="invoice.status === 'Canceled'"
+              >
+                {{ 'BILLING.STATUS.' + invoice.status | translate }}
+              </span>
+            </td>
+            <td class="flex whitespace-nowrap px-6 py-4 text-right text-sm font-medium space-x-3">
+              <button (click)="viewInvoice(invoice.id)" class="text-primary-600 hover:text-primary-900 dark:text-primary-400 dark:hover:text-primary-200 transition duration-150" title="{{ 'BILLING.TABLE.VIEW' | translate }}">
+                <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="invoices.length === 0">
+            <td colspan="7" class="py-10 text-center text-lg text-gray-500 dark:text-gray-400">
+              <p class="font-semibold">{{ 'BILLING.NO_INVOICES' | translate }}</p>
+            </td>
+          </tr>
+        </ng-container>
+        
+        <tr *ngIf="!invoices$">
+          <td colspan="7" class="py-10 text-center">
+            <svg class="animate-spin h-5 w-5 text-primary-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,34 @@
+/* ده ملف SCSS بسيط عشان نوحد شكل خانات الإدخال (form inputs)
+وهنستخدم @apply عشان نستدعي كلاسات Tailwind
+*/
+
+.form-label {
+  @apply block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-200;
+}
+
+.form-input-text {
+  @apply w-full px-4 py-2 text-gray-900 bg-white/50 dark:bg-gray-700/50 dark:text-white border border-gray-300/70 dark:border-gray-600/70 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition duration-300;
+}
+
+/* ده عشان الخانات اللي جوه الجدول */
+.form-input-table {
+  @apply w-full px-2 py-1 text-sm text-gray-900 bg-white/30 dark:bg-gray-700/30 dark:text-white border border-gray-300/50 dark:border-gray-600/50 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 transition duration-200;
+
+  /* لما الخانة تكون للقراءة فقط (زي السعر) */
+  &:read-only {
+    @apply bg-gray-100/50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-400 font-medium;
+  }
+}
+
+.form-error {
+  @apply text-red-500 text-xs mt-1;
+}
+
+/* الأزرار العامة */
+.btn-primary {
+  @apply flex items-center justify-center bg-primary-600 text-white font-semibold py-2 px-5 rounded-xl shadow-lg hover:bg-primary-700 transition duration-300 transform hover:scale-[1.02];
+}
+
+.btn-secondary {
+  @apply bg-gray-200 text-gray-800 font-semibold py-2 px-5 rounded-xl hover:bg-gray-300 transition duration-300;
+}

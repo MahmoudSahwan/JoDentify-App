@@ -1,0 +1,22 @@
+/* Styling for stat cards to give a unique, slightly glassy look */
+.glass-card {
+	background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(250,250,250,0.7));
+	border: 1px solid rgba(16,24,40,0.04);
+	backdrop-filter: blur(6px) saturate(1.05);
+	-webkit-backdrop-filter: blur(6px) saturate(1.05);
+}
+
+.glass-card .h-12.w-12 {
+	/* keep icon block consistent */
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.glass-card:hover {
+	transform: translateY(-4px);
+}
+
+.text-primary-600 { color: #0ea5a4; }
+.bg-primary-100\/50 { background-color: rgba(14,165,164,0.08); }
+

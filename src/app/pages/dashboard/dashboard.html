@@ -1,0 +1,178 @@
+<div class="p-4 sm:p-6 lg:p-8">
+
+  <!-- (1) العنوان والأزرار اللي فوق (زي ما هو) -->
+  <div class="flex flex-col sm:flex-row justify-between items-center mb-8">
+    <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-4 sm:mb-0">
+      {{ 'DASHBOARD.OVERVIEW' | translate }}
+    </h1>
+    <div class="flex space-x-2 rtl:space-x-reverse">
+      <button (click)="goToAddAppointment()" class="btn-secondary-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 10h-8"/><path d="M12 6v8"/></svg>
+        <span>{{ 'APPOINTMENTS.ADD_NEW' | translate }}</span>
+      </button>
+      <button (click)="goToAddPatient()" class="btn-primary-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+        <span>{{ 'PATIENTS.ADD_NEW' | translate }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- (جديد) مؤشر التحميل -->
+  <div *ngIf="isLoadingStats" class="flex justify-center items-center h-96">
+    <svg class="animate-spin h-10 w-10 text-primary-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+  </div>
+
+  <!-- (جديد) المحتوى هيظهر بس بعد التحميل -->
+  <div *ngIf="!isLoadingStats" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- (الجزء الشمال: الإحصائيات) -->
+    <div class="lg:col-span-2 space-y-6">
+
+      <!-- (الكروت الصغيرة - بتقرأ من الداتا الحقيقية) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+        <div *ngFor="let card of statsCards" class="flex items-center p-5 bg-white/70 dark:bg-gray-800/70 backdrop-blur-lg rounded-2xl shadow-lg">
+          <div class="p-3 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-600 dark:text-primary-300 mr-4 rtl:mr-0 rtl:ml-4" [ngSwitch]="card.title">
+            <svg *ngSwitchCase="'DASHBOARD.VISITORS_TODAY'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <svg *ngSwitchCase="'DASHBOARD.TOTAL_PATIENTS'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+            <svg *ngSwitchCase="'DASHBOARD.APPT_CONFIRMATION'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="m9 14 2 2 4-4"/></svg>
+            <svg *ngSwitchCase="'DASHBOARD.OVERDUE_PAYMENT'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            <svg *ngSwitchDefault xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="12" cy="12" r="10"/></svg>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ card.title | translate }}</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ card.value }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- (الرسوم البيانية - بتقرأ من الداتا الحقيقية) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-lg rounded-2xl shadow-lg p-6">
+          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{{ 'DASHBOARD.PATIENT_STATISTICS' | translate }}</h3>
+          <div class="h-64 w-full">
+            <ngx-charts-pie-chart
+              [view]="[0, 250]"
+              [results]="patientStatsData"
+              [scheme]="patientStatsColorScheme"
+              [gradient]="false"
+              [legend]="true"
+              [labels]="true"
+              [doughnut]="true"
+            >
+            </ngx-charts-pie-chart>
+          </div>
+        </div>
+        <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-lg rounded-2xl shadow-lg p-6">
+          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{{ 'DASHBOARD.REVENUE' | translate }}</h3>
+          <div class="h-64 w-full">
+            <ngx-charts-line-chart
+              [view]="chartView"
+              [results]="revenueChartData"
+              [gradient]="chartGradient"
+              [xAxis]="true"
+              [yAxis]="true"
+              [legend]="false"
+              [showXAxisLabel]="true"
+              [showYAxisLabel]="false"
+              [timeline]="false"
+              [autoScale]="true"
+              [scheme]="chartColorScheme"
+              [curve]="curve" 
+            >
+            </ngx-charts-line-chart>
+          </div>
+        </div>
+      </div>
+
+      <!-- (جدول آخر المواعيد - بيقرأ من الداتا الحقيقية) -->
+      <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-lg rounded-2xl shadow-lg p-6">
+        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{{ 'DASHBOARD.APPOINTMENT_ACTIVITY' | translate }}</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-100/50 dark:bg-gray-700/50">
+              <tr>
+                <th scope="col" class="py-3 px-6">{{ 'PATIENTS.TABLE.NAME' | translate }}</th>
+                <th scope="col" class="py-3 px-6">{{ 'APPOINTMENTS.TABLE.TIME' | translate }}</th>
+                <th scope="col" class="py-3 px-6">{{ 'APPOINTMENTS.TABLE.SERVICE' | translate }}</th>
+                <th scope="col" class="py-3 px-6">{{ 'APPOINTMENTS.TABLE.DOCTOR' | translate }}</th>
+                <th scope="col" class="py-3 px-6">{{ 'APPOINTMENTS.TABLE.STATUS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- (لو مفيش داتا) -->
+              <tr *ngIf="appointmentActivity.length === 0">
+                <td colspan="5" class="py-4 px-6 text-center text-gray-500">
+                  {{ 'APPOINTMENTS.NO_APPOINTMENTS' | translate }}
+                </td>
+              </tr>
+              <!-- (لو فيه داتا) -->
+              <tr *ngFor="let app of appointmentActivity" class="border-b border-gray-200/50 dark:border-gray-700/50">
+                <td class="py-4 px-6 font-semibold text-gray-900 dark:text-white">{{ app.patientName }}</td>
+                <td class="py-4 px-6">{{ app.appointmentDate | date:'dd/MM/yyyy h:mm a' }}</td>
+                <td class="py-4 px-6">{{ app.service }}</td>
+                <td class="py-4 px-6">{{ app.doctorName }}</td>
+                <td class="py-4 px-6">
+                  <span class="px-2 py-1 rounded-full text-xs font-semibold"
+                    [class.bg-yellow-100]="app.status === 'Pending' || app.status === 'Scheduled'" [class.text-yellow-800]="app.status === 'Pending' || app.status === 'Scheduled'"
+                    [class.bg-green-100]="app.status === 'Approved' || app.status === 'Confirmed' || app.status === 'Completed'" [class.text-green-800]="app.status === 'Approved' || app.status === 'Confirmed' || app.status === 'Completed'"
+                    [class.bg-red-100]="app.status === 'Canceled'" [class.text-red-800]="app.status === 'Canceled'"
+                  >
+                    <!-- (بنترجم الـ Status اللي راجع) -->
+                    {{ 'STATUS.' + app.status | translate }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- (الجزء اليمين: الشات - زي ما هو) -->
+    <div class="lg:col-span-1">
+      <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-lg rounded-2xl shadow-lg p-6 h-full flex flex-col">
+        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">{{ 'DASHBOARD.HEALTH_GPT_TITLE' | translate }}</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{{ 'DASHBOARD.HEALTH_GPT_SUBTITLE' | translate }}</p>
+        
+        <div class="flex-1 overflow-y-auto pr-2 space-y-4 chat-container">
+          <div *ngFor="let msg of chatMessages" class="flex" [ngClass]="{'justify-end': msg.sender === 'user', 'justify-start': msg.sender === 'gpt'}">
+            <div class="rounded-2xl p-3 max-w-xs" [ngClass]="{
+              'bg-primary-600 text-white': msg.sender === 'user',
+              'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100': msg.sender === 'gpt'
+            }">
+              <p class="text-sm">{{ msg.text }}</p>
+            </div>
+          </div>
+          <div *ngIf="isChatLoading" class="flex justify-start">
+            <div class="rounded-2xl p-3 max-w-xs bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100">
+              <div class="flex space-x-1 rtl:space-x-reverse">
+                <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce-fast"></div>
+                <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce-medium"></div>
+                <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce-slow"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-4 flex space-x-2 rtl:space-x-reverse">
+          <input 
+            type="text" 
+            [(ngModel)]="userMessage"
+            (keyup.enter)="sendChatMessage()"
+            [placeholder]="'DASHBOARD.HEALTH_GPT_PLACEHOLDER' | translate"
+            class="form-input-text flex-1"
+          >
+          <button (click)="sendChatMessage()" class="btn-primary-icon !px-4" [disabled]="isChatLoading">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

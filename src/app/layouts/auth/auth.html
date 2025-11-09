@@ -1,0 +1,35 @@
+<main class="flex min-h-screen">
+
+  <section class="flex w-full flex-col items-center justify-center bg-slate-100 p-8 dark:bg-gray-900 lg:w-3/5 py-12">
+    <div class="w-full max-w-md">
+
+      <div class="mb-8 flex justify-center">
+        <img 
+          src="/assets/images/dental-pattern.png" 
+          alt="JoDentify Logo" 
+          class="h-32 w-auto" 
+        />
+      </div>
+
+      <router-outlet></router-outlet>
+    </div>
+  </section>
+
+  <section class="relative hidden w-2/5 flex-col items-center justify-center bg-primary-600 p-8 lg:flex">
+
+    <div class="absolute inset-0 z-0 overflow-hidden bg-primary-600">
+    </div>
+
+    <div class="relative z-10 flex flex-col items-center text-center text-white">
+
+      <h2 class="mb-4 text-5xl font-bold">Discover Your Brightest Smile.</h2>
+      <p class="mb-8 text-lg opacity-80">
+        JoDentify helps you connect with top dental professionals.
+      </p>
+      <button class="rounded-full bg-white px-8 py-3 font-semibold text-primary-700 shadow-lg hover:bg-gray-100 transition-colors">
+        Learn More
+      </button>
+    </div>
+  </section>
+
+</main>

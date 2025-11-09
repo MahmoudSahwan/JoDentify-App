@@ -1,0 +1,122 @@
+<div class="p-4 sm:p-6 lg:p-8">
+  <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-8">
+    {{ 'SERVICES.TITLE' | translate }}
+  </h1>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <!-- === الجزء 1: فورم الإضافة والتعديل === -->
+    <div class="lg:col-span-1">
+      <div class="backdrop-blur-lg bg-white/70 dark:bg-gray-800/70 shadow-2xl rounded-3xl p-6 sm:p-8">
+        <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-6">
+          {{ (isEditMode ? 'SERVICES.EDIT_SERVICE' : 'SERVICES.ADD_NEW') | translate }}
+        </h3>
+        
+        <form [formGroup]="serviceForm" (ngSubmit)="onSubmit()" class="space-y-6">
+          <!-- اسم الخدمة -->
+          <div>
+            <label for="name" class="form-label">{{ 'SERVICES.FORM.NAME' | translate }}</label>
+            <input 
+              type="text" 
+              id="name" 
+              formControlName="name" 
+              class="form-input-text" 
+              [placeholder]="'SERVICES.FORM.PLACEHOLDERS.NAME' | translate"
+            >
+            <div *ngIf="serviceForm.get('name')?.invalid && serviceForm.get('name')?.touched" class="form-error">
+              {{ 'SERVICES.ERROR_NAME_REQUIRED' | translate }}
+            </div>
+          </div>
+          
+          <!-- سعر الخدمة -->
+          <div>
+            <label for="price" class="form-label">{{ 'SERVICES.FORM.PRICE' | translate }}</label>
+            <input 
+              type="number" 
+              id="price" 
+              formControlName="price" 
+              class="form-input-text"
+              min="0"
+              [placeholder]="'SERVICES.FORM.PLACEHOLDERS.PRICE' | translate"
+            >
+            <div *ngIf="serviceForm.get('price')?.invalid && serviceForm.get('price')?.touched" class="form-error">
+              {{ 'SERVICES.ERROR_PRICE_REQUIRED' | translate }}
+            </div>
+          </div>
+
+          <!-- الأزرار -->
+          <div class="flex space-x-4">
+            <button 
+              type="submit" 
+              [disabled]="serviceForm.invalid" 
+              class="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {{ (isEditMode ? 'PATIENTS.FORM.SAVE_CHANGES' : 'PATIENTS.FORM.SAVE') | translate }}
+            </button>
+            <button 
+              *ngIf="isEditMode"
+              type="button" 
+              (click)="resetForm()" 
+              class="btn-secondary"
+            >
+              {{ 'PATIENTS.FORM.CANCEL' | translate }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- === الجزء 2: جدول عرض الخدمات === -->
+    <div class="lg:col-span-2">
+      <div class="overflow-x-auto relative shadow-2xl rounded-3xl backdrop-blur-lg bg-white/70 dark:bg-gray-800/70">
+        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+          <thead class="text-xs text-gray-700 uppercase bg-primary-100/80 dark:bg-gray-700/80 dark:text-gray-200 border-b border-gray-300/50 dark:border-gray-700/50">
+            <tr>
+              <th scope="col" class="py-3 px-6">{{ 'SERVICES.TABLE.NAME' | translate }}</th>
+              <th scope="col" class="py-3 px-6">{{ 'SERVICES.TABLE.PRICE' | translate }}</th>
+              <th scope="col" class="py-3 px-6">{{ 'PATIENTS.TABLE.ACTIONS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- مؤشر التحميل -->
+            <tr *ngIf="isLoading">
+              <td colspan="3" class="py-10 text-center">
+                <svg class="animate-spin h-5 w-5 text-primary-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+              </td>
+            </tr>
+
+            <!-- الخدمات -->
+            <ng-container *ngIf="services$ | async as services">
+              <tr 
+                *ngFor="let service of services" 
+                class="transition-all duration-300 border-b border-gray-200/50 dark:border-gray-700/50 hover:bg-primary-50/70 dark:hover:bg-gray-700/50 even:bg-white/50 dark:even:bg-gray-800/50"
+              >
+                <td class="py-4 px-6 font-medium text-gray-900 whitespace-nowrap dark:text-white">{{ service.name }}</td>
+                <td class="py-4 px-6 font-medium">{{ service.price | currency:'EGP' }}</td>
+                <td class="flex whitespace-nowrap px-6 py-4 text-right text-sm font-medium space-x-3">
+                  <!-- زر تعديل -->
+                  <button (click)="startEdit(service)" class="text-primary-600 hover:text-primary-900 dark:text-primary-400 dark:hover:text-primary-200 transition duration-150" [title]="'PATIENTS.TABLE.VIEW' | translate">
+                    <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                  </button>
+                  <!-- زر حذف -->
+                  <button (click)="onDelete(service)" class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-200 transition duration-150" [title]="'PATIENTS.TABLE.DELETE' | translate">
+                    <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  </button>
+                </td>
+              </tr>
+
+              <!-- لو مفيش خدمات -->
+              <tr *ngIf="!isLoading && services.length === 0">
+                <td colspan="3" class="py-10 text-center text-lg text-gray-500 dark:text-gray-400">
+                  <p class="font-semibold">{{ 'SERVICES.NO_SERVICES' | translate }}</p>
+                </td>
+              </tr>
+            </ng-container>
+            
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

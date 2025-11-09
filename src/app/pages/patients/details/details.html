@@ -1,0 +1,260 @@
+<div *ngIf="isLoading()" class="flex justify-center items-center h-96">
+  <div class="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-600"></div>
+</div>
+
+<div *ngIf="errorMessage()" class="p-4 sm:p-6 lg:p-8 text-center">
+  <h2 class="text-xl font-semibold text-red-600">{{ errorMessage() | translate }}</h2>
+  <a routerLink="/patients" class="btn-secondary-icon mt-4">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+      <line x1="19" y1="12" x2="5" y2="12"/>
+      <polyline points="12 19 5 12 12 5"/>
+    </svg>
+    <span>{{ 'NAV.BACK_TO_LIST' | translate }}</span>
+  </a>
+</div>
+
+<div *ngIf="patient() as p" class="p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen font-sans">
+  
+  <header class="flex justify-between items-center mb-8 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="flex items-center gap-4">
+      <a routerLink="/patients" class="btn-ghost-icon-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 rtl:rotate-180">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        <span>{{ 'NAV.BACK' | translate }}</span>
+      </a>
+      <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ p.fullName }}</h1>
+      <div class="p-3 bg-primary-200 rounded-full flex items-center justify-center shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 text-primary-700">
+              <circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            </svg>
+          </div>
+    </div>
+    <div class="flex items-center gap-4 text-gray-600 dark:text-gray-400">
+      <span class="text-sm">{{ 'TODAY_DATE' | date: 'dd/MM/yyyy' }}</span>
+      <button class="btn-ghost-icon" [title]="'PATIENTS.SHARE_PROFILE' | translate">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+          <circle cx="18" cy="6" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="18" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="16.49"/><line x1="15.41" y1="7.51" x2="8.59" y2="10.49"/>
+        </svg>
+      </button>
+      <button class="btn-ghost-icon" [title]="'PATIENTS.PRINT_PROFILE' | translate">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+          <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+    <div class="xl:col-span-1 space-y-6">
+      
+      <div class="card relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-primary-50 to-primary-100 opacity-60 rounded-xl z-0"></div>
+        <div class="relative z-10 flex items-center gap-4 mb-6">
+          <div class="p-3 bg-primary-200 rounded-full flex items-center justify-center shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 text-primary-700">
+              <circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            </svg>
+          </div>
+          <h2 class="card-title-lg text-primary-900">{{ p.fullName }}</h2>
+        </div>
+        <div class="space-y-4 relative z-10">
+          <div class="flex justify-between items-start">
+            <dt class="card-label">{{ 'PATIENTS.ID' | translate }}</dt>
+            <dd class="card-value font-mono text-xs text-right">{{ p.id }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="card-label">{{ 'PATIENTS.GENDER' | translate }}</dt>
+            <dd class="card-value">{{ 'GENDER.' + p.gender | translate }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="card-label">{{ 'PATIENTS.DOB' | translate }}</dt>
+            <dd class="card-value">{{ p.dateOfBirth ? (p.dateOfBirth | date: 'dd/MM/yyyy') : ('N/A' | translate) }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="card-label">{{ 'PATIENTS.PHONE' | translate }}</dt>
+            <dd class="card-value ltr:direction-ltr text-right">{{ p.phoneNumber }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="card-label">{{ 'PATIENTS.EMAIL' | translate }}</dt>
+            <dd class="card-value ltr:direction-ltr text-right">{{ p.email || ('N/A' | translate) }}</dd>
+          </div>
+          <div class="flex justify-between items-start">
+            <dt class="card-label">{{ 'PATIENTS.ADDRESS' | translate }}</dt>
+            <dd class="card-value text-right">{{ p.address || ('N/A' | translate) }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="card-label">{{ 'PATIENTS.JOIN_DATE' | translate }}</dt>
+            <dd class="card-value">{{ p.joinDate | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center gap-3 mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-indigo-600">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          <h2 class="card-title">{{ 'PATIENTS.CURRENT_MEDICATIONS' | translate }}</h2>
+        </div>
+        <div *ngIf="p.currentMedications && p.currentMedications.length > 0; else noMedications">
+          <ul class="space-y-3">
+            <li *ngFor="let med of p.currentMedications.split(',') || []" class="flex items-center justify-between p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg shadow-sm">
+              <div class="flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-indigo-500 dark:text-indigo-400">
+                  <rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/><path d="M11 14h2"/><path d="M17 11h-2"/>
+                </svg>
+                <p class="text-sm font-medium text-gray-900 dark:text-white">{{ med.trim() }}</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <ng-template #noMedications>
+          <p class="text-sm text-gray-500 dark:text-gray-400 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">{{ 'N/A' | translate }}</p>
+        </ng-template>
+      </div>
+
+    </div>
+
+    <div class="xl:col-span-3 space-y-6">
+      
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="card-stat bg-gradient-to-br from-red-50 to-red-100 border-red-200 dark:from-red-900/20 dark:to-red-900/40 dark:border-red-700">
+          <div class="flex items-center gap-2 mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-red-600 dark:text-red-400">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <h3 class="card-stat-title">{{ 'PATIENTS.HEART_RATE' | translate }}</h3>
+          </div>
+          <p class="card-stat-value">{{ p.heartRate || ('N/A' | translate) }} <span class="card-stat-unit">bpm</span></p>
+          <div class="mt-2 h-10 flex items-end justify-center">
+            <svg viewBox="0 0 100 20" class="w-full h-full">
+              <polyline points="0,15 20,5 40,18 60,8 80,12 100,6" stroke="currentColor" stroke-width="2" fill="none" class="text-red-500"/>
+            </svg>
+          </div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">{{ 'LAST_UPDATED' | translate }}: {{ p.lastVisitDate ? (p.lastVisitDate | date: 'dd/MM/yyyy') : ('N/A' | translate) }}</p>
+        </div>
+
+        <div class="card-stat bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 dark:from-blue-900/20 dark:to-blue-900/40 dark:border-blue-700">
+          <div class="flex items-center gap-2 mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-blue-600 dark:text-blue-400">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <h3 class="card-stat-title">{{ 'PATIENTS.BLOOD_PRESSURE' | translate }}</h3>
+            </div>
+            <p class="card-stat-value">{{ p.bloodPressure || ('N/A' | translate) }} <span class="card-stat-unit">mmHg</span></p>
+            <div class="mt-2 h-10 flex items-end justify-center">
+              <svg viewBox="0 0 100 20" class="w-full h-full">
+                <polyline points="0,10 25,15 50,5 75,12 100,8" stroke="currentColor" stroke-width="2" fill="none" class="text-blue-500"/>
+              </svg>
+            </div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">{{ 'LAST_UPDATED' | translate }}: {{ p.lastVisitDate ? (p.lastVisitDate | date: 'dd/MM/yyyy') : ('N/A' | translate) }}</p>
+        </div>
+
+        <div class="card-stat bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200 dark:from-yellow-900/20 dark:to-yellow-900/40 dark:border-yellow-700">
+          <div class="flex items-center gap-2 mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-yellow-600 dark:text-yellow-400">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="12" x2="16.28" y2="14.7"/>
+            </svg>
+            <h3 class="card-stat-title">{{ 'PATIENTS.BLOOD_SUGAR' | translate }}</h3>
+          </div>
+          <p class="card-stat-value">{{ p.bloodSugar || ('N/A' | translate) }} <span class="card-stat-unit">mg/dL</span></p>
+          <div class="mt-2 h-10 flex items-end justify-center">
+            <svg viewBox="0 0 100 20" class="w-full h-full">
+              <polyline points="0,12 30,8 60,14 90,10 100,11" stroke="currentColor" stroke-width="2" fill="none" class="text-yellow-500"/>
+            </svg>
+          </div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">{{ 'LAST_UPDATED' | translate }}: {{ p.lastVisitDate ? (p.lastVisitDate | date: 'dd/MM/yyyy') : ('N/A' | translate) }}</p>
+        </div>
+
+        <div class="card-stat bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 dark:from-orange-900/20 dark:to-orange-900/40 dark:border-orange-700">
+          <div class="flex items-center gap-2 mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-orange-600 dark:text-orange-400">
+              <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+            </svg>
+            <h3 class="card-stat-title">{{ 'PATIENTS.TEMPERATURE' | translate }}</h3>
+          </div>
+          <p class="card-stat-value">{{ p.temperature || ('N/A' | translate) }} <span class="card-stat-unit">°C</span></p>
+          <div class="mt-2 h-10 flex items-end justify-center">
+            <svg viewBox="0 0 100 20" class="w-full h-full">
+              <polyline points="0,8 40,16 80,4 100,12" stroke="currentColor" stroke-width="2" fill="none" class="text-orange-500"/>
+            </svg>
+          </div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">{{ 'LAST_UPDATED' | translate }}: {{ p.lastVisitDate ? (p.lastVisitDate | date: 'dd/MM/yyyy') : ('N/A' | translate) }}</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center gap-3 mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-emerald-600">
+            <path d="M12 22s8-4 8-10V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7c0 6 8 10 8 10z"/><path d="M12 22v-4"/>
+          </svg>
+          <h2 class="card-title">{{ 'PATIENTS.TREATMENT_PLAN' | translate }} / {{ 'PATIENTS.DENTAL_HISTORY' | translate }}</h2>
+        </div>
+        <div class="space-y-3">
+          <p class="card-value whitespace-pre-wrap">{{ p.treatmentPlan || ('N/A' | translate) }}</p>
+          <p class="card-value whitespace-pre-wrap mt-2">{{ p.dentalHistory || ('N/A' | translate) }}</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center gap-3 mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-purple-600">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <h2 class="card-title">{{ 'PATIENTS.DENTIST_NOTES' | translate }}</h2>
+        </div>
+        <p class="card-value whitespace-pre-wrap">{{ p.dentistNotes || ('N/A' | translate) }}</p>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center gap-3 mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-cyan-600">
+            <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4H8a2 2 0 0 1-2-2v-1"/>
+          </svg>
+          <h2 class="card-title">{{ 'PATIENTS.OTHER_HEALTH_INFO' | translate }}</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <dt class="card-label">{{ 'PATIENTS.CHRONIC_DISEASES' | translate }}</dt>
+            <dd class="card-value">{{ p.chronicDiseases || ('N/A' | translate) }}</dd>
+          </div>
+          <div>
+            <dt class="card-label">{{ 'PATIENTS.ALLERGIES' | translate }}</dt>
+            <dd class="card-value">{{ p.allergies || ('N/A' | translate) }}</dd>
+          </div>
+          <div>
+            <dt class="card-label">{{ 'PATIENTS.BLOOD_TYPE' | translate }}</dt>
+            <dd class="card-value">{{ p.bloodType || ('N/A' | translate) }}</dd>
+          </div>
+          <div>
+            <dt class="card-label">{{ 'PATIENTS.IS_SMOKER' | translate }}</dt>
+            <dd class="card-value">{{ p.isSmoker ? ('YES' | translate) : ('NO' | translate) }}</dd>
+          </div>
+          <div>
+            <dt class="card-label">{{ 'PATIENTS.HAS_BRACES' | translate }}</dt>
+            <dd class="card-value">{{ p.hasBraces ? ('YES' | translate) : ('NO' | translate) }}</dd>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="flex justify-end items-center mt-8 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="flex items-center gap-4">
+      <a [routerLink]="['/patients/edit', p.id]" class="btn-primary-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        <span>{{ 'ACTIONS.EDIT_PATIENT' | translate }}</span>
+      </a>
+      <button class="btn-secondary-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span>{{ 'ACTIONS.VIEW_TRENDS' | translate }}</span>
+      </button>
+    </div>
+  </footer>
+</div>

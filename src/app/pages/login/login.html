@@ -1,0 +1,106 @@
+<div class="w-full rounded-2xl bg-white p-8 shadow-lg dark:bg-gray-800">
+  
+  <h2 class="mb-2 text-center text-3xl font-bold text-gray-800 dark:text-gray-100">
+    {{ 'LOGIN.TITLE' | translate }}
+  </h2>
+  <p class="mb-6 text-center text-gray-600 dark:text-gray-400">
+    {{ 'LOGIN.SUBTITLE' | translate }}
+  </p>
+
+  <form class="space-y-6" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    
+    <div>
+      <label for="email" class="mb-2 block font-medium text-gray-700 dark:text-gray-300">
+        {{ 'LOGIN.EMAIL' | translate }}
+      </label>
+      <input 
+        type="email" 
+        id="email"
+        formControlName="email"
+        placeholder="you@example.com"
+        class="w-full rounded-lg border p-3.5 text-gray-900 shadow-sm transition duration-200
+               dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+        [class.border-gray-300]="!isInvalid('email')"
+        [class.dark:border-gray-600]="!isInvalid('email')"
+        [class.border-red-500]="isInvalid('email')"
+        [class.dark:border-red-500]="isInvalid('email')"
+        [class.focus:border-primary-500]="!isInvalid('email')"
+        [class.focus:ring-primary-300]="!isInvalid('email')"
+        [class.focus:outline-none]="isInvalid('email')"
+        [class.focus:ring-2]="isInvalid('email')"
+        [class.focus:ring-red-300]="isInvalid('email')"
+      />
+      <div *ngIf="isInvalid('email')" class="mt-1.5 text-xs text-red-600 dark:text-red-400">
+        <span *ngIf="loginForm.get('email')?.hasError('required')">{{ 'LOGIN.ERROR_EMAIL_REQUIRED' | translate }}</span>
+        <span *ngIf="loginForm.get('email')?.hasError('email')">{{ 'LOGIN.ERROR_EMAIL_INVALID' | translate }}</span>
+      </div>
+    </div>
+
+    <div>
+      <label for="password" class="mb-2 block font-medium text-gray-700 dark:text-gray-300">
+        {{ 'LOGIN.PASSWORD' | translate }}
+      </label>
+      <input 
+        type="password" 
+        id="password"
+        formControlName="password"
+        placeholder="••••••••"
+        class="w-full rounded-lg border p-3.5 text-gray-900 shadow-sm transition duration-200
+               dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+        [class.border-gray-300]="!isInvalid('password')"
+        [class.dark:border-gray-600]="!isInvalid('password')"
+        [class.border-red-500]="isInvalid('password')"
+        [class.dark:border-red-500]="isInvalid('password')"
+        [class.focus:border-primary-500]="!isInvalid('password')"
+        [class.focus:ring-primary-300]="!isInvalid('password')"
+        [class.focus:outline-none]="isInvalid('password')"
+        [class.focus:ring-2]="isInvalid('password')"
+        [class.focus:ring-red-300]="isInvalid('password')"
+      />
+      <div *ngIf="isInvalid('password')" class="mt-1.5 text-xs text-red-600 dark:text-red-400">
+        <span *ngIf="loginForm.get('password')?.hasError('required')">{{ 'LOGIN.ERROR_PASSWORD_REQUIRED' | translate }}</span>
+      </div>
+      <div class="mt-2 text-right">
+        <a routerLink="/forgot-password" class="text-sm text-primary-600 hover:underline dark:text-primary-400">
+          {{ 'LOGIN.FORGOT_PASSWORD' | translate }}
+        </a>
+      </div>
+    </div>
+    
+    <div 
+      *ngIf="apiError" 
+      class="rounded-lg border-l-4 border-red-600 bg-red-50 p-3 text-sm font-medium text-red-800
+             dark:border-red-500 dark:bg-gray-800 dark:text-red-400"
+    >
+      {{ apiError | translate }}
+    </div>
+
+    <button 
+      type="submit"
+      [disabled]="loginForm.invalid"
+      class="w-full rounded-lg border-b-4 p-3 font-bold text-white shadow-lg transition duration-150 ease-in-out
+             disabled:cursor-not-allowed disabled:border-gray-400 disabled:bg-gray-300
+             dark:disabled:border-gray-700 dark:disabled:bg-gray-600"
+      [class.active:translate-y-0.5]="!loginForm.invalid"
+      [class.active:border-b-2]="!loginForm.invalid"
+      [class.active:shadow-md]="!loginForm.invalid"
+      [class.border-primary-700]="!loginForm.invalid"
+      [class.bg-gradient-to-br]="!loginForm.invalid"
+      [class.from-primary-500]="!loginForm.invalid"
+      [class.to-primary-600]="!loginForm.invalid"
+      [class.hover:from-primary-600]="!loginForm.invalid"
+      [class.hover:to-primary-700]="!loginForm.invalid"
+    >
+      {{ 'LOGIN.BUTTON' | translate }}
+    </button>
+  
+  </form>
+
+  <div class="mt-6 text-center">
+    <span class="text-gray-600 dark:text-gray-400">{{ 'LOGIN.NO_ACCOUNT_PART1' | translate }}</span>
+    <a routerLink="/register" class="font-medium text-primary-600 hover:underline dark:text-primary-400">
+      {{ 'LOGIN.NO_ACCOUNT_PART2' | translate }}
+    </a>
+  </div>
+
+</div>

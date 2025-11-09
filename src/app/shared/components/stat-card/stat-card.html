@@ -1,0 +1,36 @@
+<div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg shadow-gray-900/5">
+  <div class="content" [attr.aria-busy]="isLoading">
+    <div *ngIf="!isLoading" class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ title | translate }}</p>
+        <div class="mt-2 flex items-baseline">
+          <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+            <ng-container *ngIf="currency; else plainValue">
+              {{ value | currency:currency:'symbol':'1.0-0' }}
+            </ng-container>
+            <ng-template #plainValue>{{ value | number }}</ng-template>
+          </p>
+          <span *ngIf="suffix && !currency" class="ml-2 text-sm text-gray-500">{{ suffix | translate }}</span>
+        </div>
+        <p *ngIf="subtitle" class="mt-1 text-sm text-gray-500">{{ subtitle | translate }}</p>
+      </div>
+      <div *ngIf="trend !== null" 
+           [class]="'inline-flex items-baseline rounded-full px-2.5 py-0.5 text-sm font-medium ' + 
+                    (trend > 0 ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' : 
+                     'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300')">
+        <svg [class]="'mr-1 h-4 w-4 flex-shrink-0 self-center ' + (trend > 0 ? 'text-green-600' : 'text-red-600')" 
+             fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path *ngIf="trend > 0" stroke-linecap="round" stroke-linejoin="round" d="M2 20l6-6m0 0l6 6M8 14l6-6" />
+          <path *ngIf="trend < 0" stroke-linecap="round" stroke-linejoin="round" d="M2 4l6 6m0 0l6-6M8 10l6 6" />
+        </svg>
+        {{ trend > 0 ? '+' : '' }}{{ trend }}%
+      </div>
+    </div>
+
+    <div class="animate-pulse space-y-3" *ngIf="isLoading">
+      <div class="h-4 w-1/3 rounded bg-gray-200 dark:bg-gray-700"></div>
+      <div class="h-8 w-1/2 rounded bg-gray-200 dark:bg-gray-700"></div>
+      <div class="h-4 w-1/4 rounded bg-gray-200 dark:bg-gray-700"></div>
+    </div>
+  </div>
+</div>

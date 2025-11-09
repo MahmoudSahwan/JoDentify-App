@@ -1,1 +1,44 @@
-/* You can add global styles to this file, and also import other style files */
+
+/* في ملف styles.scss */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .card {
+    @apply shadow-lg rounded-2xl p-6 bg-white/70 dark:bg-gray-800/70 backdrop-blur-lg;
+  }
+  .card-title {
+    @apply text-xl font-bold text-gray-900 dark:text-white mb-4 border-b dark:border-gray-700 pb-2;
+  }
+  .card-label {
+    @apply text-sm font-medium text-gray-500 dark:text-gray-400;
+  }
+  .card-value {
+    @apply text-sm font-semibold text-gray-900 dark:text-white;
+  }
+  .card-stat {
+    @apply shadow-lg rounded-2xl p-4 bg-white dark:bg-gray-800 text-center;
+  }
+  .card-stat-title {
+    @apply text-sm font-medium text-gray-500 dark:text-gray-400 truncate;
+  }
+  .card-stat-value {
+    @apply text-2xl font-bold text-primary-600 dark:text-primary-400 mt-1;
+  }
+  .card-stat-unit {
+    @apply text-sm font-normal text-gray-400;
+  }
+}
+.glass-card {
+    background-color: rgba(255, 255, 255, 0.9); // أبيض شبه شفاف
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px); 
+    border: 1px solid rgba(255, 255, 255, 0.1); // حدود خفيفة
+
+    // Dark Mode Version
+    .dark & {
+        background-color: rgba(30, 41, 59, 0.8); // داكن شبه شفاف
+        border: 1px solid rgba(0, 0, 0, 0.3);
+    }
+}

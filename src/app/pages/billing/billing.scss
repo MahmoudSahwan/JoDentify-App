@@ -1,0 +1,54 @@
+/* ده الملف اللي هيصلح الريسبونسيف وشكل الفورم في الموبايل.
+  بيعرف الـ classes اللي استخدمناها في الـ HTML
+*/
+
+/* (مهم) استيراد الـ base styles عشان الألوان (primary) تشتغل */
+/* !!! ملحوظة: لو المسار ده غلط، غيره للمسار الصحيح لملف الـ base styles عندك !!!
+  (غالباً src/styles/base.scss أو src/styles.scss)
+*/
+// @import '/src/app/layouts/main/main.scss';
+
+/* تعريف شكل الـ label */
+.form-label {
+  @apply block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2;
+}
+
+/* تعريف شكل الـ input العادي (للمريض، التاريخ، إلخ) */
+.form-input-text {
+  @apply w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 
+         bg-white/80 dark:bg-gray-700/80 
+         text-gray-900 dark:text-white
+         placeholder-gray-400 dark:placeholder-gray-500
+         transition duration-300
+         focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
+  
+  /* عشان يظبط في سفاري */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+/* تعريف شكل الـ input اللي جوه الجدول (أرفع شوية) */
+.form-input-table {
+  @apply w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 
+         bg-white/50 dark:bg-gray-700/50 
+         text-gray-900 dark:text-white
+         transition duration-300
+         focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
+}
+
+/* الأزرار */
+.btn-primary {
+  @apply flex items-center justify-center bg-primary-600 text-white font-semibold py-2.5 px-6 rounded-xl shadow-lg 
+         hover:bg-primary-700 transition duration-300 transform hover:scale-[1.02];
+}
+
+.btn-secondary {
+  @apply flex items-center justify-center bg-gray-200 text-gray-800 font-semibold py-2.5 px-5 rounded-xl 
+         hover:bg-gray-300 transition duration-300;
+}
+
+.form-error {
+  @apply text-red-500 text-sm mt-1.5;
+}
+

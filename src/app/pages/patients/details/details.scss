@@ -1,0 +1,81 @@
+:host {
+  display: block;
+  min-height: 100%;
+  background-color: rgb(249 250 251);
+  
+  @media (prefers-color-scheme: dark) {
+    background-color: rgb(17 24 39);
+  }
+}
+
+.progress-bar-bg {
+  @apply bg-gray-100 dark:bg-gray-700 rounded-full h-2.5;
+}
+
+.progress-bar-fill {
+  @apply bg-primary-600 h-2.5 rounded-full transition-all duration-300;
+}
+:host {
+  display: block;
+  min-height: 100vh;
+  background: linear-gradient(to bottom, #f9fafb 0%, #e5e7eb 100%);
+  direction: rtl; // For Arabic support
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+  @media (prefers-color-scheme: dark) {
+    background: linear-gradient(to bottom, #111827 0%, #1f2937 100%);
+  }
+}
+
+.card {
+  @apply bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6;
+}
+
+.card-title {
+  @apply text-lg font-semibold text-gray-900 dark:text-white;
+}
+
+.card-label {
+  @apply text-sm font-medium text-gray-500 dark:text-gray-400;
+}
+
+.card-value {
+  @apply text-sm text-gray-900 dark:text-white font-medium;
+}
+
+.card-stat {
+  @apply rounded-xl p-4 shadow-sm border;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-stat-title {
+  @apply text-sm font-medium text-gray-700 dark:text-gray-300;
+}
+
+.card-stat-value {
+  @apply text-xl font-bold text-gray-900 dark:text-white;
+}
+
+.card-stat-unit {
+  @apply text-sm text-gray-500 dark:text-gray-400;
+}
+
+.btn-secondary-icon {
+  @apply inline-flex items-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors;
+}
+
+.progress-bar-bg {
+  @apply bg-gray-100 dark:bg-gray-700 rounded-full h-2.5;
+}
+
+.progress-bar-fill {
+  @apply bg-primary-600 h-2.5 rounded-full transition-all duration-300;
+}
+
+// RTL adjustments for Arabic
+[dir="rtl"] .flex.justify-between {
+  flex-direction: row-reverse;
+}

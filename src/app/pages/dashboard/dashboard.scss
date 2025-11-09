@@ -1,0 +1,45 @@
+/* (مهم) استيراد الـ base styles عشان الألوان (primary) تشتغل */
+/* !!! ملحوظة: لو المسار ده غلط، غيره للمسار الصحيح لملف الـ base styles عندك !!! */
+// @import '../../../styles/base.scss';
+
+/* (ده الستايل بتاع الأزرار الجديدة اللي فوق) */
+.btn-primary-icon {
+  @apply flex items-center space-x-2 rtl:space-x-reverse bg-primary-600 text-white font-semibold py-2 px-4 rounded-xl shadow-lg 
+         hover:bg-primary-700 transition duration-300 transform hover:scale-[1.02];
+}
+
+.btn-secondary-icon {
+  @apply flex items-center space-x-2 rtl:space-x-reverse bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 
+         font-semibold py-2 px-4 rounded-xl shadow-lg 
+         hover:bg-gray-100 dark:hover:bg-gray-600 transition duration-300;
+}
+
+/* (جديد) ستايل جسم الشات */
+.chat-container {
+  /* (ده عشان يخلي السكرول بار شكله حلو) */
+  scrollbar-width: thin;
+  scrollbar-color: theme('colors.primary.600') theme('colors.gray.100');
+}
+
+/* (جديد) تعريف الأنيميشن بتاع التحميل (...) */
+.animate-bounce-fast {
+  animation: bounce 1s infinite 0s;
+}
+.animate-bounce-medium {
+  animation: bounce 1s infinite 0.2s;
+}
+.animate-bounce-slow {
+  animation: bounce 1s infinite 0.4s;
+}
+
+/* (تعريف الأنيميشن نفسه) */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}

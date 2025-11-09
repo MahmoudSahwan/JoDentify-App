@@ -1,0 +1,11 @@
+.active {
+  @apply text-blue-600 dark:text-blue-500;
+  
+  svg {
+    @apply text-blue-600 dark:text-blue-500;
+  }
+  
+  span {
+    @apply text-blue-600 dark:text-blue-500;
+  }
+}

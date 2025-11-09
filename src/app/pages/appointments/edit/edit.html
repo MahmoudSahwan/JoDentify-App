@@ -1,0 +1,159 @@
+<div class="p-4 sm:p-6 lg:p-8">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-4 sm:mb-0">
+      {{ 'APPOINTMENTS.EDIT_APPOINTMENT' | translate }}
+    </h1>
+    <button 
+      (click)="goBack()"
+      class="flex items-center space-x-2 text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400 transition duration-300"
+    >
+      <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+      <span>{{ 'PATIENTS.BACK' | translate }}</span>
+    </button>
+  </div>
+
+  <div *ngIf="isDataLoading" class="text-center py-20">
+    <svg class="animate-spin h-8 w-8 text-primary-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+  </div>
+
+  <div *ngIf="!isDataLoading" class="max-w-4xl mx-auto rounded-3xl glass-card p-8 shadow-2xl">
+    
+    <div *ngIf="apiError" class="rounded-xl border-l-4 border-red-600 bg-red-50 p-4 mb-6 dark:bg-gray-700/70 dark:border-red-500">
+      <p class="text-sm font-medium text-red-800 dark:text-red-400">{{ apiError | translate }}</p>
+    </div>
+
+    <form *ngIf="!apiError" [formGroup]="appointmentForm" (ngSubmit)="onSubmit()" class="space-y-6">
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <div>
+          <label for="patientId" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ 'APPOINTMENTS.FORM.PATIENT' | translate }}</label>
+          <select 
+            id="patientId" 
+            formControlName="patientId"
+            [class.border-red-500]="isInvalid('patientId')"
+            class="w-full mt-1 rounded-lg border bg-white/70 p-3 shadow-inner text-gray-900 dark:bg-gray-700/70 dark:text-white dark:border-gray-600 focus:ring-primary-500 focus:border-primary-500 transition duration-200"
+          >
+            <option value="" disabled>{{ 'APPOINTMENTS.FORM.PLACEHOLDERS.SELECT_PATIENT' | translate }}</option>
+            <ng-container *ngIf="patients$ | async as patients">
+              <option *ngFor="let p of patients" [value]="p.id">{{ p.fullName }}</option>
+            </ng-container>
+          </select>
+          <div *ngIf="isInvalid('patientId')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+            <span *ngIf="appointmentForm.get('patientId')?.hasError('required')">{{ 'APPOINTMENTS.ERROR_PATIENT_REQUIRED' | translate }}</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="doctorId" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ 'APPOINTMENTS.FORM.DOCTOR' | translate }}</label>
+          <select 
+            id="doctorId" 
+            formControlName="doctorId"
+            [class.border-red-500]="isInvalid('doctorId')"
+            class="w-full mt-1 rounded-lg border bg-white/70 p-3 shadow-inner text-gray-900 dark:bg-gray-700/70 dark:text-white dark:border-gray-600 focus:ring-primary-500 focus:border-primary-500 transition duration-200"
+          >
+            <option value="" disabled>{{ 'APPOINTMENTS.FORM.PLACEHOLDERS.SELECT_DOCTOR' | translate }}</option>
+            <ng-container *ngIf="doctors$ | async as doctors">
+              <option *ngFor="let d of doctors" [value]="d.id">{{ d.fullName }}</option>
+            </ng-container>
+          </select>
+          <div *ngIf="isInvalid('doctorId')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+            <span *ngIf="appointmentForm.get('doctorId')?.hasError('required')">{{ 'APPOINTMENTS.ERROR_DOCTOR_REQUIRED' | translate }}</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="startTime" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ 'APPOINTMENTS.FORM.START_TIME' | translate }}</label>
+          <input 
+            type="datetime-local" 
+            id="startTime" 
+            formControlName="startTime"
+            [class.border-red-500]="isInvalid('startTime')"
+            class="w-full mt-1 rounded-lg border bg-white/70 p-3 shadow-inner text-gray-900 dark:bg-gray-700/70 dark:text-white dark:border-gray-600 focus:ring-primary-500 focus:border-primary-500 transition duration-200"
+          >
+          <div *ngIf="isInvalid('startTime')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+            <span *ngIf="appointmentForm.get('startTime')?.hasError('required')">{{ 'APPOINTMENTS.ERROR_START_REQUIRED' | translate }}</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="endTime" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ 'APPOINTMENTS.FORM.END_TIME' | translate }}</label>
+          <input 
+            type="datetime-local" 
+            id="endTime" 
+            formControlName="endTime"
+            [class.border-red-500]="isInvalid('endTime')"
+            class="w-full mt-1 rounded-lg border bg-white/70 p-3 shadow-inner text-gray-900 dark:bg-gray-700/70 dark:text-white dark:border-gray-600 focus:ring-primary-500 focus:border-primary-500 transition duration-200"
+          >
+          <div *ngIf="isInvalid('endTime')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+            <span *ngIf="appointmentForm.get('endTime')?.hasError('required')">{{ 'APPOINTMENTS.ERROR_END_REQUIRED' | translate }}</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ 'APPOINTMENTS.FORM.TITLE' | translate }}</label>
+          <input 
+            type="text" 
+            id="title" 
+            formControlName="title"
+            placeholder="{{ 'APPOINTMENTS.FORM.PLACEHOLDERS.TITLE' | translate }}"
+            [class.border-red-500]="isInvalid('title')"
+            class="w-full mt-1 rounded-lg border bg-white/70 p-3 shadow-inner text-gray-900 dark:bg-gray-700/70 dark:text-white dark:border-gray-600 focus:ring-primary-500 focus:border-primary-500 transition duration-200"
+          >
+          <div *ngIf="isInvalid('title')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+            <span *ngIf="appointmentForm.get('title')?.hasError('required')">{{ 'APPOINTMENTS.ERROR_TITLE_REQUIRED' | translate }}</span>
+          </div>
+        </div>
+        
+        <div>
+          <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ 'APPOINTMENTS.FORM.STATUS' | translate }}</label>
+          <select 
+            id="status" 
+            formControlName="status"
+            [class.border-red-500]="isInvalid('status')"
+            class="w-full mt-1 rounded-lg border bg-white/70 p-3 shadow-inner text-gray-900 dark:bg-gray-700/70 dark:text-white dark:border-gray-600 focus:ring-primary-500 focus:border-primary-500 transition duration-200"
+          >
+            <option *ngFor="let s of statuses" [value]="s">{{ 'STATUS.' + s | translate }}</option>
+          </select>
+          <div *ngIf="isInvalid('status')" class="mt-1 text-xs text-red-600 dark:text-red-400">
+            <span *ngIf="appointmentForm.get('status')?.hasError('required')">{{ 'APPOINTMENTS.ERROR_STATUS_REQUIRED' | translate }}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div>
+        <label for="notes" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ 'APPOINTMENTS.FORM.NOTES' | translate }}</label>
+        <textarea 
+          id="notes" 
+          formControlName="notes"
+          rows="4"
+          placeholder="{{ 'APPOINTMENTS.FORM.PLACEHOLDERS.NOTES' | translate }}"
+          class="w-full mt-1 rounded-lg border bg-white/70 p-3 shadow-inner text-gray-900 dark:bg-gray-700/70 dark:text-white dark:border-gray-600 focus:ring-primary-500 focus:border-primary-500 transition duration-200"
+        ></textarea>
+      </div>
+
+      <div class="flex justify-end space-x-4 pt-4">
+        
+        <button 
+          type="button" 
+          (click)="goBack()"
+          class="bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-xl shadow-md hover:bg-gray-300 transition duration-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+        >
+          {{ 'PATIENTS.FORM.CANCEL' | translate }}
+        </button>
+
+        <button 
+          type="submit" 
+          [disabled]="appointmentForm.invalid || isLoading"
+          class="bg-primary-600 text-white font-semibold py-2 px-6 rounded-xl shadow-lg hover:bg-primary-700 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span *ngIf="!isLoading">{{ 'PATIENTS.FORM.SAVE_CHANGES' | translate }}</span>
+          <svg *ngIf="isLoading" class="animate-spin h-5 w-5 text-white inline-block mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <span *ngIf="isLoading">{{ 'PATIENTS.FORM.SAVING' | translate }}</span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
